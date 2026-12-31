@@ -135,8 +135,8 @@ class MMCQ(object):
         gw = vbox.g2 - vbox.g1 + 1
         bw = vbox.b2 - vbox.b1 + 1
         maxw = max([rw, gw, bw])
-        # only one pixel, no split
-        if vbox.count == 1:
+        # only one pixel or one quantized color cell, no split
+        if vbox.count == 1 or maxw == 1:
             return (vbox.copy, None)
         # Find the partial sum arrays along the selected axis.
         total = 0
@@ -199,6 +199,9 @@ class MMCQ(object):
                 while not count2 and partialsum.get(d2-1, False):
                     d2 -= 1
                     count2 = lookaheadsum.get(d2)
+                # avoid creating an inverted 0-count box
+                if d2 >= dim2_val:
+                    return (vbox.copy, None)
                 # set dimensions
                 setattr(vbox1, dim2, d2)
                 setattr(vbox2, dim1, getattr(vbox1, dim2) + 1)
